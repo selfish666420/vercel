@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 
 const dbPath = path.join(__dirname, 'chat_history.json');
+const MAX_MESSAGES_PER_CHAT = 200;
+const MAX_TRADES_PER_CHAT = 100;
 
 function ensureDBExists() {
   if (!fs.existsSync(dbPath)) {
@@ -27,6 +29,22 @@ function writeDB(data) {
   }
 }
 
+function trimRecords(records, chatId, limit) {
+  const matching = [];
+  const retained = [];
+
+  for (const record of records) {
+    if (record.chatId === chatId) {
+      matching.push(record);
+    } else {
+      retained.push(record);
+    }
+  }
+
+  const startIndex = Math.max(matching.length - limit, 0);
+  return retained.concat(matching.slice(startIndex));
+}
+
 function saveMessage(chatId, sender, text, timestamp = Date.now()) {
   const db = readDB();
   db.messages.push({
@@ -35,6 +53,7 @@ function saveMessage(chatId, sender, text, timestamp = Date.now()) {
     text,
     timestamp
   });
+  db.messages = trimRecords(db.messages, chatId, MAX_MESSAGES_PER_CHAT);
   writeDB(db);
 }
 
@@ -45,6 +64,7 @@ function saveTrade(chatId, tradeData, timestamp = Date.now()) {
     ...tradeData,
     timestamp
   });
+  db.trades = trimRecords(db.trades, chatId, MAX_TRADES_PER_CHAT);
   writeDB(db);
 }
 
