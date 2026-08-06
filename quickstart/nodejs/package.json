@@ -1,5 +1,14 @@
 {
+  "scripts": {
+    "start": "dotenvx run -- node index.js"
+  },
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "@dotenvx/dotenvx": "^1.38.2",
+    "node-telegram-bot-api": "^0.61.0",
+    "openai": "^4.9.0",
+    "ccxt": "^4.0.0",
+    "tweetnacl": "^1.0.3",
+    "axios": "^1.7.0"
   }
 }
